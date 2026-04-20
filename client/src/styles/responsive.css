@@ -1,0 +1,229 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== GLOBAL ===== */
+body {
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+/* ===== NAVBAR ===== */
+@media (max-width: 768px) {
+    .navbar-menu {
+        display: none !important;
+    }
+
+    .navbar-search {
+        width: 150px !important;
+    }
+}
+
+/* ===== HERO ===== */
+@media (max-width: 768px) {
+    .hero-section {
+        flex-direction: column !important;
+        padding: 24px 20px !important;
+        text-align: center;
+    }
+
+    .hero-title {
+        font-size: 32px !important;
+    }
+
+    .hero-stats {
+        justify-content: center !important;
+    }
+
+    .hero-image {
+        display: none !important;
+    }
+
+    .star-big, .star-small {
+        display: none !important;
+    }
+}
+
+/* ===== BRANDS ===== */
+@media (max-width: 768px) {
+    .brands-section {
+        padding: 12px 20px !important;
+        gap: 16px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .brand-logo {
+        width: 60px !important;
+    }
+}
+
+/* ===== SECTIONS ===== */
+@media (max-width: 768px) {
+    .section {
+        padding: 24px 16px !important;
+    }
+
+    .section-title {
+        font-size: 24px !important;
+    }
+}
+
+/* ===== PRODUCTS GRID ===== */
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .products-grid {
+        grid-template-columns: repeat(1, 1fr) !important;
+    }
+}
+
+/* ===== BROWSE STYLE ===== */
+@media (max-width: 768px) {
+    .browse-section {
+        margin: 0 16px 24px !important;
+        padding: 24px 16px !important;
+    }
+
+    .browse-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .browse-card {
+        grid-column: span 1 !important;
+        height: 150px !important;
+    }
+}
+
+/* ===== REVIEWS ===== */
+@media (max-width: 768px) {
+    .reviews-grid {
+        grid-template-columns: repeat(1, 1fr) !important;
+    }
+}
+
+/* ===== NEWSLETTER ===== */
+@media (max-width: 768px) {
+    .newsletter {
+        flex-direction: column !important;
+        margin: 0 16px 24px !important;
+        padding: 24px !important;
+        text-align: center;
+    }
+
+    .newsletter-title {
+        font-size: 20px !important;
+    }
+
+    .newsletter-form {
+        min-width: unset !important;
+        width: 100% !important;
+    }
+}
+
+/* ===== FOOTER ===== */
+@media (max-width: 768px) {
+    .footer {
+        padding: 24px 16px !important;
+    }
+
+    .footer-top {
+        flex-direction: column !important;
+        gap: 24px !important;
+    }
+
+    .footer-links {
+        flex-wrap: wrap !important;
+        gap: 24px !important;
+    }
+
+    .footer-bottom {
+        flex-direction: column !important;
+        gap: 12px !important;
+        text-align: center;
+    }
+}
+
+/* ===== PRODUCT LIST PAGE ===== */
+@media (max-width: 768px) {
+    .content {
+        flex-direction: column !important;
+        padding: 0 16px 24px !important;
+    }
+
+    .sidebar {
+        width: 100% !important;
+    }
+
+    .products-grid-3 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ===== PRODUCT DETAIL PAGE ===== */
+@media (max-width: 768px) {
+    .product-section {
+        flex-direction: column !important;
+        padding: 0 16px 24px !important;
+    }
+
+    .images-section {
+        flex-direction: column-reverse !important;
+    }
+
+    .thumbnails {
+        flex-direction: row !important;
+    }
+
+    .product-name {
+        font-size: 20px !important;
+    }
+
+    .reviews-grid-2 {
+        grid-template-columns: repeat(1, 1fr) !important;
+    }
+
+    .related-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ===== CART PAGE ===== */
+@media (max-width: 768px) {
+    .cart-content {
+        flex-direction: column !important;
+    }
+
+    .cart-items {
+        width: 100% !important;
+    }
+
+    .order-summary {
+        width: 100% !important;
+    }
+}
+/* ===== HAMBURGER ===== */
+.hamburger-btn {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .hamburger-btn {
+        display: block !important;
+    }
+
+    .navbar-menu {
+        display: none !important;
+    }
+
+    .navbar-search {
+        width: 100% !important;
+        order: 3;
+    }
+}

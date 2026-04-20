@@ -1,0 +1,49 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* ===== NAVBAR ===== */
+@media (max-width: 768px) {
+  nav {
+    flex-wrap: wrap;
+    padding: 1rem !important;
+    gap: 10px;
+  }
+}
+
+/* ===== HERO SECTION ===== */
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column !important;
+    padding: 20px !important;
+    min-height: auto !important;
+  }
+
+  .hero-title {
+    font-size: 28px !important;
+  }
+
+  .hero-image img {
+    max-height: 300px !important;
+  }
+}
+
+/* ===== PRODUCTS GRID ===== */
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .products-grid {
+    grid-template-columns: repeat(1, 1fr) !important;
+  }
+}
