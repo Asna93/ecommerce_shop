@@ -1,20 +1,21 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCart, removeFromCart } from '../redux/actions/cartActions';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const CartPage = () => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const { cart, loading } = useSelector((state) => state.cart);
-  const token = localStorage.getItem('token');
-
-   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
-        dispatch(fetchCart());
-    }
-}, [dispatch]);
 
+    useEffect(() => {
+        if (token) {
+            dispatch(fetchCart());
+        }
+    }, [dispatch]);
+
+    // ✅ All hooks above — returns below
     if (!token) return (
         <div style={styles.center}>
             <h2>Please login to view your cart</h2>
@@ -25,8 +26,8 @@ const CartPage = () => {
     if (loading) return <h2 style={styles.center}>Loading...</h2>;
 
     const items = cart?.items || [];
-    const subtotal = items.reduce((sum, item) =>
-        sum + (item.product.price * item.quantity), 0
+    const subtotal = items.reduce(
+        (sum, item) => sum + item.product.price * item.quantity, 0
     );
     const discount = subtotal * 0.2;
     const deliveryFee = 15;
@@ -36,6 +37,7 @@ const CartPage = () => {
         <div style={styles.container}>
             <h1 style={styles.title}>YOUR CART</h1>
             <div style={styles.content} className="cart-content">
+
                 {/* Cart Items */}
                 <div style={styles.cartItems} className="cart-items">
                     {items.length === 0 ? (
@@ -109,7 +111,10 @@ const CartPage = () => {
                         />
                         <button style={styles.applyBtn}>Apply</button>
                     </div>
-                    <button style={styles.checkoutBtn}>
+                    <button
+                        onClick={() => navigate('/checkout')}
+                        style={styles.checkoutBtn}
+                    >
                         Go to Checkout →
                     </button>
                 </div>

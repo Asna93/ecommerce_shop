@@ -14,12 +14,11 @@ const StarRating = ({ rating }) => (
 const ProductListPage = () => {
     const dispatch = useDispatch();
     const { products, loading, error } = useSelector((state) => state.products);
-    console.log("PRODUCTS:", products);
 
     const [selectedCategory, setSelectedCategory] = useState('');
     const [selectedSize, setSelectedSize] = useState('');
     const [selectedStyle, setSelectedStyle] = useState('');
-    const [priceRange, setPriceRange] = useState(200);
+    const [priceRange, setPriceRange] = useState(500);
     const [sortBy, setSortBy] = useState('Most Popular');
 
     useEffect(() => {
@@ -27,20 +26,37 @@ const ProductListPage = () => {
     }, [dispatch]);
 
     // Filter products
-    const filteredProducts = products.filter((p) => {
-        if (selectedCategory && p.category !== selectedCategory) return false;
-        if (selectedStyle && p.dress_style !== selectedStyle) return false;
-        if (p.price > priceRange) return false;
-        return true;
-    });
+    const filteredProducts = products
+        .filter((p) => {
+            if (selectedCategory && p.category !== selectedCategory) return false;
+            if (selectedStyle && p.dress_style !== selectedStyle) return false;
+            if (p.price > priceRange) return false;
+            return true;
+        })
+        .sort((a, b) => {
+            if (sortBy === 'Price: Low to High') return a.price - b.price;
+            if (sortBy === 'Price: High to Low') return b.price - a.price;
+            if (sortBy === 'Newest') return b.id - a.id;
+            return b.rating - a.rating; // Most Popular
+        });
 
     const categories = ['T-shirts', 'Shorts', 'Shirts', 'Hoodie', 'Jeans'];
     const sizes = ['XX-Small', 'X-Small', 'Small', 'Medium', 'Large', 'X-Large', 'XX-Large', '3X-Large', '4X-Large'];
     const dressStyles = ['Casual', 'Formal', 'Party', 'Gym'];
     const colors = ['#00C12B', '#F50606', '#F5DD06', '#F57906', '#06CAF5', '#063AF5', '#7D06F5', '#F506A4', '#FFFFFF', '#000000'];
 
-    if (loading) return <h2 style={{ textAlign: 'center', marginTop: '4rem' }}>Loading...</h2>;
-    if (error) return <h2 style={{ textAlign: 'center', marginTop: '4rem' }}>Error: {error}</h2>;
+    if (loading) return (
+        <div style={{ textAlign: 'center', marginTop: '4rem' }}>
+            <h2>Loading products...</h2>
+        </div>
+    );
+
+    if (error) return (
+        <div style={{ textAlign: 'center', marginTop: '4rem' }}>
+            <h2>Error loading products!</h2>
+            <p style={{ color: '#666' }}>{error}</p>
+        </div>
+    );
 
     return (
         <div style={styles.container}>
@@ -56,7 +72,7 @@ const ProductListPage = () => {
                 <div style={styles.sidebar}>
                     <div style={styles.filterHeader}>
                         <h3 style={styles.filterTitle}>Filters</h3>
-                        <span>⚙️</span>
+                        <span style={{ cursor: 'pointer' }}>⚙️</span>
                     </div>
 
                     {/* Categories */}
@@ -69,7 +85,10 @@ const ProductListPage = () => {
                                 )}
                                 style={{
                                     ...styles.filterItem,
-                                    fontWeight: selectedCategory === cat ? '700' : '400',
+                                    fontWeight: selectedCategory === cat
+                                        ? '700' : '400',
+                                    color: selectedCategory === cat
+                                        ? '#000' : '#666',
                                 }}
                             >
                                 <span>{cat}</span>
@@ -159,6 +178,8 @@ const ProductListPage = () => {
                                     ...styles.filterItem,
                                     fontWeight: selectedStyle === style
                                         ? '700' : '400',
+                                    color: selectedStyle === style
+                                        ? '#000' : '#666',
                                 }}
                             >
                                 <span>{style}</span>
@@ -172,7 +193,7 @@ const ProductListPage = () => {
                             setSelectedCategory('');
                             setSelectedSize('');
                             setSelectedStyle('');
-                            setPriceRange(200);
+                            setPriceRange(500);
                         }}
                         style={styles.applyFilterBtn}
                     >
@@ -189,7 +210,8 @@ const ProductListPage = () => {
                                 {selectedCategory || 'All Products'}
                             </h2>
                             <p style={styles.productsCount}>
-                                Showing 1-{filteredProducts.length} of {filteredProducts.length} Products
+                                Showing 1-{filteredProducts.length} of{' '}
+                                {filteredProducts.length} Products
                             </p>
                         </div>
                         <div style={styles.sortRow}>
@@ -208,45 +230,58 @@ const ProductListPage = () => {
                     </div>
 
                     {/* Products Grid */}
-                    <div style={styles.productsGrid}>
-                        {filteredProducts.map((product) => {
-                            const discount = product.original_price
-                                ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
-                                : null;
-                            return (
-                                <Link
-                                    to={`/products/${product.id}`}
-                                    key={product.id}
-                                    style={styles.productCard}
-                                >
-                                    <div style={styles.productImageContainer}>
-                                        <img
-                                            src={product.image}
-                                            alt={product.name}
-                                            style={styles.productImage}
-                                        />
-                                    </div>
-                                    <div style={styles.productInfo}>
-                                        <h3 style={styles.productName}>{product.name}</h3>
-                                        <StarRating rating={product.rating} />
-                                        <div style={styles.priceRow}>
-                                            <span style={styles.price}>${product.price}</span>
-                                            {product.original_price && (
-                                                <>
-                                                    <span style={styles.originalPrice}>
-                                                        ${product.original_price}
-                                                    </span>
-                                                    <span style={styles.discountBadge}>
-                                                        -{discount}%
-                                                    </span>
-                                                </>
-                                            )}
+                    {filteredProducts.length === 0 ? (
+                        <div style={styles.noProducts}>
+                            <h3>No products found!</h3>
+                            <p style={{ color: '#666' }}>
+                                Try adjusting your filters.
+                            </p>
+                        </div>
+                    ) : (
+                        <div style={styles.productsGrid}>
+                            {filteredProducts.map((product) => {
+                                const discount = product.original_price
+                                    ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
+                                    : null;
+                                return (
+                                    <Link
+                                        to={`/products/${product.id}`}
+                                        key={product.id}
+                                        style={styles.productCard}
+                                    >
+                                        <div style={styles.productImageContainer}>
+                                            <img
+                                                src={product.image}
+                                                alt={product.name}
+                                                style={styles.productImage}
+                                            />
                                         </div>
-                                    </div>
-                                </Link>
-                            );
-                        })}
-                    </div>
+                                        <div style={styles.productInfo}>
+                                            <h3 style={styles.productName}>
+                                                {product.name}
+                                            </h3>
+                                            <StarRating rating={product.rating} />
+                                            <div style={styles.priceRow}>
+                                                <span style={styles.price}>
+                                                    ${product.price}
+                                                </span>
+                                                {product.original_price && (
+                                                    <>
+                                                        <span style={styles.originalPrice}>
+                                                            ${product.original_price}
+                                                        </span>
+                                                        <span style={styles.discountBadge}>
+                                                            -{discount}%
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    )}
 
                     {/* Pagination */}
                     <div style={styles.pagination}>
@@ -256,7 +291,8 @@ const ProductListPage = () => {
                                 key={index}
                                 style={{
                                     ...styles.pageNumBtn,
-                                    backgroundColor: page === 1 ? '#000000' : 'transparent',
+                                    backgroundColor: page === 1
+                                        ? '#000000' : 'transparent',
                                     color: page === 1 ? '#FFFFFF' : '#000000',
                                 }}
                             >
@@ -309,16 +345,22 @@ const ProductListPage = () => {
                             { title: 'RESOURCES', links: ['Free eBooks', 'Development Tutorial', 'How to - Blog', 'Youtube Playlist'] },
                         ].map((col) => (
                             <div key={col.title} style={styles.footerColumn}>
-                                <h4 style={styles.footerColumnTitle}>{col.title}</h4>
+                                <h4 style={styles.footerColumnTitle}>
+                                    {col.title}
+                                </h4>
                                 {col.links.map((link) => (
-                                    <a key={link} href="#" style={styles.footerLink}>{link}</a>
+                                    <span key={link} style={styles.footerLink}>
+                                        {link}
+                                    </span>
                                 ))}
                             </div>
                         ))}
                     </div>
                 </div>
                 <div style={styles.footerBottom}>
-                    <p style={styles.footerCopy}>Shop.co © 2000-2023, All Rights Reserved</p>
+                    <p style={styles.footerCopy}>
+                        Shop.co © 2000-2023, All Rights Reserved
+                    </p>
                     <div style={styles.paymentIcons}>
                         {['VISA', 'MC', 'PayPal', 'ApplePay', 'GPay'].map((p) => (
                             <span key={p} style={styles.paymentIcon}>{p}</span>
@@ -352,8 +394,6 @@ const styles = {
         gap: '24px',
         padding: '0 100px 40px',
     },
-
-    // Sidebar
     sidebar: {
         width: '250px',
         flexShrink: 0,
@@ -387,7 +427,6 @@ const styles = {
         padding: '8px 0',
         cursor: 'pointer',
         fontSize: '14px',
-        color: '#666',
     },
     divider: {
         borderTop: '1px solid #F0F0F0',
@@ -436,8 +475,6 @@ const styles = {
         cursor: 'pointer',
         marginTop: '16px',
     },
-
-    // Products Section
     productsSection: {
         flex: 1,
     },
@@ -472,6 +509,11 @@ const styles = {
         borderRadius: '8px',
         fontSize: '14px',
         cursor: 'pointer',
+        outline: 'none',
+    },
+    noProducts: {
+        textAlign: 'center',
+        padding: '60px 20px',
     },
     productsGrid: {
         display: 'grid',
@@ -528,8 +570,6 @@ const styles = {
         borderRadius: '50px',
         fontSize: '12px',
     },
-
-    // Pagination
     pagination: {
         display: 'flex',
         justifyContent: 'center',
@@ -555,8 +595,6 @@ const styles = {
         cursor: 'pointer',
         fontSize: '14px',
     },
-
-    // Newsletter
     newsletter: {
         backgroundColor: '#000000',
         borderRadius: '20px',
@@ -599,8 +637,6 @@ const styles = {
         fontWeight: '600',
         cursor: 'pointer',
     },
-
-    // Footer
     footer: {
         backgroundColor: '#F0F0F0',
         padding: '40px 100px 20px',
@@ -653,7 +689,7 @@ const styles = {
     footerLink: {
         fontSize: '13px',
         color: '#666',
-        textDecoration: 'none',
+        cursor: 'pointer',
     },
     footerBottom: {
         borderTop: '1px solid #E0E0E0',

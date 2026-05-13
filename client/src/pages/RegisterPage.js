@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { register } from '../redux/actions/authActions';
 import { useNavigate, Link } from 'react-router-dom';
 
@@ -7,42 +7,89 @@ const RegisterPage = () => {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [error, setError] = useState('');
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { loading } = useSelector((state) => state.auth);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await dispatch(register(username, email, password));
-        navigate('/login');
+        setError('');
+
+        // Validation
+        if (!email || !password) {
+            setError('Email and password are required!');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setError('Passwords do not match!');
+            return;
+        }
+
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters!');
+            return;
+        }
+
+        const success = await dispatch(register(username, email, password));
+        if (success) {
+            navigate('/login');
+        } else {
+            setError('Registration failed! Email may already exist.');
+        }
     };
 
     return (
         <div style={styles.container}>
             <div style={styles.card}>
-                <h2 style={styles.title}>Register</h2>
+                <h2 style={styles.title}>Create Account</h2>
+                <p style={styles.subtitle}>Join SHOP.CO today!</p>
+
+                {error && (
+                    <div style={styles.errorBox}>
+                        {error}
+                    </div>
+                )}
+
                 <input
                     type="text"
-                    placeholder="Username"
+                    placeholder="Username (optional)"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     style={styles.input}
                 />
                 <input
                     type="email"
-                    placeholder="Email"
+                    placeholder="Email *"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     style={styles.input}
                 />
                 <input
                     type="password"
-                    placeholder="Password"
+                    placeholder="Password *"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     style={styles.input}
                 />
-                <button onClick={handleSubmit} style={styles.button}>
-                    Register
+                <input
+                    type="password"
+                    placeholder="Confirm Password *"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    style={styles.input}
+                />
+                <button
+                    onClick={handleSubmit}
+                    style={{
+                        ...styles.button,
+                        opacity: loading ? 0.7 : 1,
+                    }}
+                    disabled={loading}
+                >
+                    {loading ? 'Creating Account...' : 'Register'}
                 </button>
                 <p style={styles.text}>
                     Already have an account?{' '}
@@ -74,7 +121,21 @@ const styles = {
     title: {
         textAlign: 'center',
         color: '#000000',
-        marginBottom: '0.5rem',
+        marginBottom: '0',
+    },
+    subtitle: {
+        textAlign: 'center',
+        color: '#666',
+        margin: '0',
+        fontSize: '14px',
+    },
+    errorBox: {
+        backgroundColor: '#FFE7E7',
+        color: '#FF0000',
+        padding: '10px 16px',
+        borderRadius: '8px',
+        fontSize: '14px',
+        textAlign: 'center',
     },
     input: {
         width: '100%',
@@ -83,6 +144,7 @@ const styles = {
         border: '1px solid #ddd',
         fontSize: '1rem',
         boxSizing: 'border-box',
+        outline: 'none',
     },
     button: {
         width: '100%',
@@ -90,13 +152,14 @@ const styles = {
         backgroundColor: '#000000',
         color: 'white',
         border: 'none',
-        borderRadius: '5px',
+        borderRadius: '50px',
         fontSize: '1rem',
         cursor: 'pointer',
     },
     text: {
         textAlign: 'center',
         color: '#444',
+        fontSize: '14px',
     },
     link: {
         color: '#000000',

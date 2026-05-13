@@ -1,27 +1,45 @@
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../redux/actions/authActions';
 import { useNavigate, Link } from 'react-router-dom';
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { loading } = useSelector((state) => state.auth);
 
-   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const success = await dispatch(login(email, password));
-    if (success) {
-        // Go back to previous page or home
-        navigate(-1);
-    }
-};
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+
+        if (!email || !password) {
+            setError('Email and password are required!');
+            return;
+        }
+
+        const success = await dispatch(login(email, password));
+        if (success) {
+            navigate('/');
+        } else {
+            setError('Invalid email or password!');
+        }
+    };
+
     return (
         <div style={styles.container}>
             <div style={styles.card}>
                 <h2 style={styles.title}>Welcome Back</h2>
                 <p style={styles.subtitle}>Login to your account</p>
+
+                {error && (
+                    <div style={styles.errorBox}>
+                        {error}
+                    </div>
+                )}
+
                 <input
                     type="email"
                     placeholder="Email"
@@ -36,8 +54,15 @@ const LoginPage = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     style={styles.input}
                 />
-                <button onClick={handleSubmit} style={styles.button}>
-                    Login
+                <button
+                    onClick={handleSubmit}
+                    style={{
+                        ...styles.button,
+                        opacity: loading ? 0.7 : 1,
+                    }}
+                    disabled={loading}
+                >
+                    {loading ? 'Logging in...' : 'Login'}
                 </button>
                 <p style={styles.text}>
                     Don't have an account?{' '}
@@ -77,6 +102,14 @@ const styles = {
         margin: '0',
         fontSize: '14px',
     },
+    errorBox: {
+        backgroundColor: '#FFE7E7',
+        color: '#FF0000',
+        padding: '10px 16px',
+        borderRadius: '8px',
+        fontSize: '14px',
+        textAlign: 'center',
+    },
     input: {
         width: '100%',
         padding: '0.8rem',
@@ -84,6 +117,7 @@ const styles = {
         border: '1px solid #ddd',
         fontSize: '1rem',
         boxSizing: 'border-box',
+        outline: 'none',
     },
     button: {
         width: '100%',

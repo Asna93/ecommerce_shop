@@ -36,3 +36,15 @@
     transform: rotate(360deg);
   }
 }
+
+userDropdown: {
+    position: 'relative',
+},
+avatar: {
+    fontSize: '0.9rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    padding: '6px 12px',
+    borderRadius: '20px',
+    border: '1px solid #eee',
+},

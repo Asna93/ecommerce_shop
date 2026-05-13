@@ -1,5 +1,3 @@
-
-
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -50,76 +48,24 @@ const ProductCard = ({ product }) => {
 };
 
 const HomePage = () => {
-    // Sample products matching Figma
-    const newArrivals = [
-        {
-            id: 1,
-            name: "T-shirt with Tape Details",
-            price: 120,
-            original_price: null,
-            rating: 4.5,
-            image: "/images/products/tape-tshirt.png"
-        },
-        {
-            id: 4,
-            name: "Skinny Fit Jeans",
-            price: 240,
-            original_price: 260,
-            rating: 3.5,
-            image: "/images/products/skinny-jeans.png"
-        },
-        {
-            id: 5,
-            name: "Checkered Shirt",
-            price: 180,
-            original_price: null,
-            rating: 4.5,
-            image: "/images/products/checkered-shirt.png"
-        },
-        {
-            id: 6,
-            name: "Sleeve Striped T-shirt",
-            price: 130,
-            original_price: 160,
-            rating: 4.5,
-            image: "/images/products/sleeve-striped.png"
-        },
-    ];
+    const dispatch = useDispatch();
+    const { products } = useSelector((state) => state.products);
 
-    const topSelling = [
-        {
-            id: 7,
-            name: "Vertical Striped Shirt",
-            price: 212,
-            original_price: 232,
-            rating: 5.0,
-            image: "/images/products/vertical-striped.png"
-        },
-        {
-            id: 8,
-            name: "Courage Graphic T-shirt",
-            price: 145,
-            original_price: null,
-            rating: 4.0,
-            image: "/images/products/courage-tshirt.png"
-        },
-        {
-            id: 9,
-            name: "Loose Fit Bermuda Shorts",
-            price: 80,
-            original_price: null,
-            rating: 3.0,
-            image: "/images/products/bermuda-shorts.png"
-        },
-        {
-            id: 10,
-            name: "Faded Skinny Jeans",
-            price: 210,
-            original_price: null,
-            rating: 4.5,
-            image: "/images/products/faded-jeans.png"
-        },
-    ];
+    useEffect(() => {
+        dispatch(fetchProducts());
+    }, [dispatch]);
+
+    // Get real products from database
+    const newArrivals = products.filter((p) => p.is_new === true).slice(0, 4);
+    const topSelling = products.filter((p) => p.is_new === false).slice(0, 4);
+
+    // Fallback if no products tagged
+    const displayNewArrivals = newArrivals.length > 0
+        ? newArrivals
+        : products.slice(0, 4);
+    const displayTopSelling = topSelling.length > 0
+        ? topSelling
+        : products.slice(4, 8);
 
     const reviews = [
         {
@@ -142,83 +88,85 @@ const HomePage = () => {
     return (
         <div style={styles.container}>
 
-           {/* Hero Section */}
-<div style={styles.hero} className="hero-section">
-    <div style={styles.heroContent}>
-        <h1 style={styles.heroTitle}>
-            FIND CLOTHES<br />
-            THAT MATCHES<br />
-            YOUR STYLE
-        </h1>
-        <p style={styles.heroSubtitle}>
-            Browse through our diverse range of meticulously crafted garments,
-            designed to bring out your individuality and cater to your sense of style.
-        </p>
-        <Link to="/products" style={styles.shopNowBtn}>Shop Now</Link>
-        <div style={styles.statsRow}>
-            <div style={styles.stat}>
-                <span style={styles.statNumber}>200+</span>
-                <span style={styles.statLabel}>International Brands</span>
+            {/* Hero Section */}
+            <div style={styles.hero} className="hero-section">
+                <div style={styles.heroContent}>
+                    <h1 style={styles.heroTitle}>
+                        FIND CLOTHES<br />
+                        THAT MATCHES<br />
+                        YOUR STYLE
+                    </h1>
+                    <p style={styles.heroSubtitle}>
+                        Browse through our diverse range of meticulously crafted garments,
+                        designed to bring out your individuality and cater to your sense of style.
+                    </p>
+                    <Link to="/products" style={styles.shopNowBtn}>Shop Now</Link>
+                    <div style={styles.statsRow}>
+                        <div style={styles.stat}>
+                            <span style={styles.statNumber}>200+</span>
+                            <span style={styles.statLabel}>International Brands</span>
+                        </div>
+                        <div style={styles.statDivider}/>
+                        <div style={styles.stat}>
+                            <span style={styles.statNumber}>2,000+</span>
+                            <span style={styles.statLabel}>High-Quality Products</span>
+                        </div>
+                        <div style={styles.statDivider}/>
+                        <div style={styles.stat}>
+                            <span style={styles.statNumber}>30,000+</span>
+                            <span style={styles.statLabel}>Happy Customers</span>
+                        </div>
+                    </div>
+                </div>
+                <div style={styles.heroImage}>
+                    <img
+                        src="/images/products/couple.jpg"
+                        alt="Fashion Models"
+                        style={styles.heroImg}
+                    />
+                </div>
+                {/* Star decorations */}
+                <img
+                    src="/images/products/star-big.png"
+                    alt="star"
+                    style={styles.bigStar}
+                />
+                <img
+                    src="/images/products/star-small.png"
+                    alt="star"
+                    style={styles.smallStar}
+                />
             </div>
-            <div style={styles.statDivider}/>
-            <div style={styles.stat}>
-                <span style={styles.statNumber}>2,000+</span>
-                <span style={styles.statLabel}>High-Quality Products</span>
+
+            {/* Brands Section */}
+            <div style={styles.brandsSection}>
+                {[
+                    { name: 'VERSACE', img: '/images/products/versace.png' },
+                    { name: 'ZARA', img: '/images/products/zara.png' },
+                    { name: 'GUCCI', img: '/images/products/gucci.png' },
+                    { name: 'PRADA', img: '/images/products/prada.png' },
+                    { name: 'Calvin Klein', img: '/images/products/calvin-klein.png' }
+                ].map((brand) => (
+                    <div key={brand.name} style={styles.brandItem}>
+                        <img src={brand.img} alt={brand.name} style={styles.brandLogo} />
+                    </div>
+                ))}
             </div>
-            <div style={styles.statDivider}/>
-            <div style={styles.stat}>
-                <span style={styles.statNumber}>30,000+</span>
-                <span style={styles.statLabel}>Happy Customers</span>
-            </div>
-        </div>
-    </div>
-    <div style={styles.heroImage}>
-        <img
-            src="/images/products/couple.jpg"
-            alt="Fashion Models"
-            style={styles.heroImg}
-        />
-    </div>
-    {/* Star decorations */}
-    <img
-        src="/images/products/star-big.png"
-        alt="star"
-        style={styles.bigStar}
-    />
-    <img
-        src="/images/products/star-small.png"
-        alt="star"
-        style={styles.smallStar}
-    />
-</div>
-
-          {/* Brands Section */}
-<div style={styles.brandsSection}>
-
-    {[
-        { name: 'VERSACE', img: '/images/products/versace.png' },
-        { name: 'ZARA', img: '/images/products/zara.png' },
-        { name: 'GUCCI', img: '/images/products/gucci.png' },
-        { name: 'PRADA', img: '/images/products/prada.png' },
-        { name: 'Calvin Klein', img: '/images/products/calvin-klein.png' }
-    ].map((brand) => (
-
-        <div key={brand.name} style={styles.brandItem}>
-            <img src={brand.img} alt={brand.name} style={styles.brandLogo} />
-        </div>
-
-    ))}
-
-</div>
 
             {/* New Arrivals Section */}
             <div style={styles.section}>
                 <h2 style={styles.sectionTitle}>NEW ARRIVALS</h2>
-                <div style={styles.productsGrid}  className="products-grid">
-                    {newArrivals.map((product) => (
-                        <ProductCard key={product.id} product={product} />
-                    ))}
-                </div>
+                {products.length === 0 ? (
+                    <p style={{ textAlign: 'center', color: '#666' }}>
+                        Loading products...
+                    </p>
+                ) : (
+                    <div style={styles.productsGrid} className="products-grid">
+                        {displayNewArrivals.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                        ))}
+                    </div>
+                )}
                 <div style={styles.viewAllContainer}>
                     <Link to="/products" style={styles.viewAllBtn}>View All</Link>
                 </div>
@@ -229,60 +177,66 @@ const HomePage = () => {
             {/* Top Selling Section */}
             <div style={styles.section}>
                 <h2 style={styles.sectionTitle}>TOP SELLING</h2>
-                <div style={styles.productsGrid}>
-                    {topSelling.map((product) => (
-                        <ProductCard key={product.id} product={product} />
-                    ))}
-                </div>
+                {products.length === 0 ? (
+                    <p style={{ textAlign: 'center', color: '#666' }}>
+                        Loading products...
+                    </p>
+                ) : (
+                    <div style={styles.productsGrid}>
+                        {displayTopSelling.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                        ))}
+                    </div>
+                )}
                 <div style={styles.viewAllContainer}>
                     <Link to="/products" style={styles.viewAllBtn}>View All</Link>
                 </div>
             </div>
 
             {/* Browse by Dress Style */}
-<div style={styles.browseSection } className="browse-section">
-    <h2 style={styles.sectionTitle}>BROWSE BY DRESS STYLE</h2>
-    <div style={styles.browseGrid} className="browse-grid">
-        <Link to="/products?style=Casual"
-            style={{
-                ...styles.browseCard,
-                backgroundImage: 'url(/images/products/casual.png)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}>
-            <span style={styles.browseLabel}>Casual</span>
-        </Link>
-        <Link to="/products?style=Formal"
-            style={{
-                ...styles.browseCard,
-                gridColumn: 'span 2',
-                backgroundImage: 'url(/images/products/formal.png)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}>
-            <span style={styles.browseLabel}>Formal</span>
-        </Link>
-        <Link to="/products?style=Party"
-            style={{
-                ...styles.browseCard,
-                gridColumn: 'span 2',
-                backgroundImage: 'url(/images/products/party.png)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}>
-            <span style={styles.browseLabel}>Party</span>
-        </Link>
-        <Link to="/products?style=Gym"
-            style={{
-                ...styles.browseCard,
-                backgroundImage: 'url(/images/products/gym.png)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}>
-            <span style={styles.browseLabel}>Gym</span>
-        </Link>
-    </div>
-</div>
+            <div style={styles.browseSection} className="browse-section">
+                <h2 style={styles.sectionTitle}>BROWSE BY DRESS STYLE</h2>
+                <div style={styles.browseGrid} className="browse-grid">
+                    <Link to="/products?style=Casual"
+                        style={{
+                            ...styles.browseCard,
+                            backgroundImage: 'url(/images/products/Casual.png)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}>
+                        <span style={styles.browseLabel}>Casual</span>
+                    </Link>
+                    <Link to="/products?style=Formal"
+                        style={{
+                            ...styles.browseCard,
+                            gridColumn: 'span 2',
+                            backgroundImage: 'url(/images/products/Formal.png)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}>
+                        <span style={styles.browseLabel}>Formal</span>
+                    </Link>
+                    <Link to="/products?style=Party"
+                        style={{
+                            ...styles.browseCard,
+                            gridColumn: 'span 2',
+                            backgroundImage: 'url(/images/products/Party.png)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}>
+                        <span style={styles.browseLabel}>Party</span>
+                    </Link>
+                    <Link to="/products?style=Gym"
+                        style={{
+                            ...styles.browseCard,
+                            backgroundImage: 'url(/images/products/Gym.png)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}>
+                        <span style={styles.browseLabel}>Gym</span>
+                    </Link>
+                </div>
+            </div>
 
             {/* Happy Customers */}
             <div style={styles.section}>
@@ -312,7 +266,9 @@ const HomePage = () => {
                         placeholder="✉️ Enter your email address"
                         style={styles.newsletterInput}
                     />
-                    <button style={styles.newsletterBtn}>Subscribe to Newsletter</button>
+                    <button style={styles.newsletterBtn}>
+                        Subscribe to Newsletter
+                    </button>
                 </div>
             </div>
 
@@ -336,30 +292,30 @@ const HomePage = () => {
                         <div style={styles.footerColumn}>
                             <h4 style={styles.footerColumnTitle}>COMPANY</h4>
                             {['About', 'Features', 'Works', 'Career'].map(item => (
-                                <a key={item} href="#" style={styles.footerLink}>{item}</a>
+                                <span key={item} style={styles.footerLink}>{item}</span>
                             ))}
                         </div>
                         <div style={styles.footerColumn}>
                             <h4 style={styles.footerColumnTitle}>HELP</h4>
                             {['Customer Support', 'Delivery Details', 'Terms & Conditions', 'Privacy Policy'].map(item => (
-                                <a key={item} href="#" style={styles.footerLink}>{item}</a>
+                                <span key={item} style={styles.footerLink}>{item}</span>
                             ))}
                         </div>
                         <div style={styles.footerColumn}>
                             <h4 style={styles.footerColumnTitle}>FAQ</h4>
                             {['Account', 'Manage Deliveries', 'Orders', 'Payments'].map(item => (
-                                <a key={item} href="#" style={styles.footerLink}>{item}</a>
+                                <span key={item} style={styles.footerLink}>{item}</span>
                             ))}
                         </div>
                         <div style={styles.footerColumn}>
                             <h4 style={styles.footerColumnTitle}>RESOURCES</h4>
                             {['Free eBooks', 'Development Tutorial', 'How to - Blog', 'Youtube Playlist'].map(item => (
-                                <a key={item} href="#" style={styles.footerLink}>{item}</a>
+                                <span key={item} style={styles.footerLink}>{item}</span>
                             ))}
                         </div>
                     </div>
                 </div>
-                <div style={styles.footerBottom}  className="footer-bottom" >
+                <div style={styles.footerBottom} className="footer-bottom">
                     <p style={styles.footerCopy}>Shop.co © 2000-2023, All Rights Reserved</p>
                     <div style={styles.paymentIcons}>
                         <span style={styles.paymentIcon}>VISA</span>
@@ -380,12 +336,10 @@ const styles = {
         fontFamily: 'Inter, sans-serif',
         backgroundColor: '#FFFFFF',
     },
-
-    // Hero
     hero: {
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems:  'flex-end',
+        alignItems: 'flex-end',
         padding: '60px 100px 0px',
         backgroundColor: '#F2F0F1',
         minHeight: '560px',
@@ -396,7 +350,7 @@ const styles = {
         flex: 1,
         maxWidth: '500px',
         paddingBottom: '60px',
-         position: 'relative',
+        position: 'relative',
         zIndex: 1,
     },
     heroTitle: {
@@ -462,42 +416,29 @@ const styles = {
         objectPosition: 'bottom right',
         display: 'block',
     },
-
-    // Brands
     brandsSection: {
         backgroundColor: '#000000',
         padding: '12px 60px',
         display: 'flex',
         justifyContent: 'space-around',
         alignItems: 'center',
-        lexWrap: 'wrap',
+        flexWrap: 'wrap',
         gap: '10px',
     },
-    brandName: {
-        color: '#FFFFFF',
-        fontSize: '20px',
-        fontWeight: '700',
-        letterSpacing: '2px',
-    },
-
     brandItem: {
-    width: '110px',
-    height: '40px',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-},
-
-brandLogo: {
-    maxWidth: '85%',
-    maxHeight: '85%',
-    objectFit: 'contain',
-    filter: 'grayscale(100%)',
-    transition: '0.3s ease',
-    opacity: 0.8,
-},
-
-    // Sections
+        width: '110px',
+        height: '40px',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    brandLogo: {
+        maxWidth: '85%',
+        maxHeight: '85%',
+        objectFit: 'contain',
+        filter: 'brightness(0) invert(1)',
+        opacity: 0.8,
+    },
     section: {
         padding: '40px 100px',
     },
@@ -512,8 +453,6 @@ brandLogo: {
         borderTop: '1px solid #F0F0F0',
         margin: '0 100px',
     },
-
-    // Products Grid
     productsGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(4, 1fr)',
@@ -570,8 +509,6 @@ brandLogo: {
         fontSize: '12px',
         fontWeight: '500',
     },
-
-    // View All Button
     viewAllContainer: {
         textAlign: 'center',
         marginTop: '32px',
@@ -585,8 +522,6 @@ brandLogo: {
         textDecoration: 'none',
         fontSize: '14px',
     },
-
-    // Browse by Dress Style
     browseSection: {
         padding: '40px 100px',
         backgroundColor: '#F0F0F0',
@@ -614,8 +549,6 @@ brandLogo: {
         fontWeight: '700',
         color: '#000000',
     },
-
-    // Reviews
     reviewsGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',
@@ -657,8 +590,6 @@ brandLogo: {
         lineHeight: '1.6',
         margin: 0,
     },
-
-    // Newsletter
     newsletter: {
         backgroundColor: '#000000',
         borderRadius: '20px',
@@ -701,8 +632,6 @@ brandLogo: {
         fontWeight: '600',
         cursor: 'pointer',
     },
-
-    // Footer
     footer: {
         backgroundColor: '#F0F0F0',
         padding: '40px 100px 20px',
@@ -756,6 +685,7 @@ brandLogo: {
         fontSize: '13px',
         color: '#666',
         textDecoration: 'none',
+        cursor: 'pointer',
     },
     footerBottom: {
         borderTop: '1px solid #E0E0E0',
@@ -782,24 +712,22 @@ brandLogo: {
         color: '#000000',
         border: '1px solid #E0E0E0',
     },
-    // Star decorations
-bigStar: {
-    position: 'absolute',
-    right: '80px',
-    top: '40px',
-    width: '55px',
-    height: '55px',
-    zIndex: 2,
-},
-smallStar: {
-    position: 'absolute',
-    right: '420px',
-    top: '55%',
-    width: '28px',
-    height: '28px',
-    zIndex: 2,
-},
-
+    bigStar: {
+        position: 'absolute',
+        right: '80px',
+        top: '40px',
+        width: '55px',
+        height: '55px',
+        zIndex: 2,
+    },
+    smallStar: {
+        position: 'absolute',
+        right: '420px',
+        top: '55%',
+        width: '28px',
+        height: '28px',
+        zIndex: 2,
+    },
 };
 
 export default HomePage;

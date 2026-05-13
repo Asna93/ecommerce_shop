@@ -7,9 +7,11 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const handleLogout = () => {
     dispatch(logout());
+    setDropdownOpen(false);
   };
 
   return (
@@ -21,12 +23,12 @@ const Navbar = () => {
 
       {/* MAIN NAV */}
       <nav style={styles.nav}>
+
         {/* LOGO */}
         <Link to="/" style={styles.logo}>SHOP.CO</Link>
 
         {/* HAMBURGER for mobile */}
         <button
-          style={styles.hamburger}
           className="hamburger-btn"
           onClick={() => setMenuOpen(!menuOpen)}
         >
@@ -34,14 +36,11 @@ const Navbar = () => {
         </button>
 
         {/* MENU */}
-        <div style={{
-          ...styles.menu,
-          display: menuOpen ? 'flex' : undefined,
-        }} className="navbar-menu">
-          <Link to="/products" style={styles.link}>Shop</Link>
-          <Link to="#" style={styles.link}>On Sale</Link>
-          <Link to="#" style={styles.link}>New Arrivals</Link>
-          <Link to="#" style={styles.link}>Brands</Link>
+        <div style={styles.menu} className="navbar-menu">
+          <Link to="/products" style={styles.link}>Shop ▾</Link>
+          <Link to="/products?sale=true" style={styles.link}>On Sale</Link>
+          <Link to="/products?new=true" style={styles.link}>New Arrivals</Link>
+          <Link to="/products" style={styles.link}>Brands</Link>
         </div>
 
         {/* SEARCH */}
@@ -55,26 +54,79 @@ const Navbar = () => {
         {/* RIGHT SIDE */}
         <div style={styles.right}>
           <Link to="/cart" style={styles.icon}>🛒</Link>
+
           {user ? (
-            <>
-              <span style={styles.username}>👤 {user.username}</span>
-              <button onClick={handleLogout} style={styles.logout}>
-                Logout
-              </button>
-            </>
+            <div style={styles.userDropdown}>
+              <div
+                style={styles.avatar}
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+              >
+                👤 {user.username} ▾
+              </div>
+              {dropdownOpen && (
+                <div style={styles.dropdownMenu}>
+                  <Link
+                    to="/orders"
+                    style={styles.dropdownItem}
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    My Orders
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    style={styles.dropdownItem}
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link to="/login" style={styles.icon}>👤</Link>
           )}
         </div>
+
       </nav>
 
       {/* MOBILE MENU */}
       {menuOpen && (
         <div style={styles.mobileMenu}>
-          <Link to="/products" style={styles.mobileLink} onClick={() => setMenuOpen(false)}>Shop</Link>
-          <Link to="#" style={styles.mobileLink} onClick={() => setMenuOpen(false)}>On Sale</Link>
-          <Link to="#" style={styles.mobileLink} onClick={() => setMenuOpen(false)}>New Arrivals</Link>
-          <Link to="#" style={styles.mobileLink} onClick={() => setMenuOpen(false)}>Brands</Link>
+          <Link
+            to="/products"
+            style={styles.mobileLink}
+            onClick={() => setMenuOpen(false)}
+          >
+            Shop
+          </Link>
+          <Link
+            to="#"
+            style={styles.mobileLink}
+            onClick={() => setMenuOpen(false)}
+          >
+            On Sale
+          </Link>
+          <Link
+            to="#"
+            style={styles.mobileLink}
+            onClick={() => setMenuOpen(false)}
+          >
+            New Arrivals
+          </Link>
+          <Link
+            to="#"
+            style={styles.mobileLink}
+            onClick={() => setMenuOpen(false)}
+          >
+            Brands
+          </Link>
+          {user && (
+            <button
+              onClick={handleLogout}
+              style={styles.mobileLogout}
+            >
+              Logout
+            </button>
+          )}
         </div>
       )}
     </>
@@ -98,6 +150,7 @@ const styles = {
     borderBottom: "1px solid #eee",
     flexWrap: "wrap",
     gap: "10px",
+    position: "relative",
   },
   logo: {
     fontSize: "1.5rem",
@@ -105,16 +158,6 @@ const styles = {
     textDecoration: "none",
     color: "black",
     letterSpacing: "-1px",
-  },
-  hamburger: {
-    display: "none",
-    background: "none",
-    border: "none",
-    fontSize: "1.5rem",
-    cursor: "pointer",
-    '@media (max-width: 768px)': {
-      display: "block",
-    }
   },
   menu: {
     display: "flex",
@@ -129,9 +172,10 @@ const styles = {
   search: {
     padding: "8px 15px",
     borderRadius: "20px",
-    border: "1px solid #ddd",
+    border: "none",
     width: "250px",
     backgroundColor: "#F0F0F0",
+    outline: "none",
   },
   right: {
     display: "flex",
@@ -143,18 +187,47 @@ const styles = {
     textDecoration: "none",
     color: "black",
   },
-  username: {
+  userDropdown: {
+    position: "relative",
+  },
+  avatar: {
     fontSize: "0.9rem",
     fontWeight: "600",
-  },
-  logout: {
-    padding: "5px 12px",
-    border: "none",
-    background: "black",
-    color: "white",
-    borderRadius: "20px",
     cursor: "pointer",
-    fontSize: "0.85rem",
+    padding: "6px 12px",
+    borderRadius: "20px",
+    border: "1px solid #eee",
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+  },
+  dropdownMenu: {
+    position: "absolute",
+    right: "0",
+    top: "44px",
+    backgroundColor: "white",
+    border: "1px solid #eee",
+    borderRadius: "10px",
+    padding: "8px",
+    minWidth: "150px",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+    zIndex: 1000,
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+  },
+  dropdownItem: {
+    padding: "8px 16px",
+    borderRadius: "6px",
+    textDecoration: "none",
+    color: "#000000",
+    fontSize: "14px",
+    border: "none",
+    background: "none",
+    cursor: "pointer",
+    textAlign: "left",
+    width: "100%",
+    display: "block",
   },
   mobileMenu: {
     display: "flex",
@@ -170,6 +243,15 @@ const styles = {
     fontSize: "1rem",
     padding: "8px 0",
     borderBottom: "1px solid #F0F0F0",
+  },
+  mobileLogout: {
+    padding: "8px 0",
+    background: "none",
+    border: "none",
+    color: "red",
+    fontSize: "1rem",
+    cursor: "pointer",
+    textAlign: "left",
   },
 };
 

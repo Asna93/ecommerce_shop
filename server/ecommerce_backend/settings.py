@@ -133,10 +133,6 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# CORS settings
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
@@ -146,7 +142,6 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ),
 }
-
 
 AUTH_USER_MODEL = 'users.CustomUser'
 
@@ -165,3 +160,10 @@ CORS_ALLOW_HEADERS = [
     'origin',
     'user-agent',
 ]
+
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+}
